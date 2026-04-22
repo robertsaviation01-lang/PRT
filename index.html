@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17324d">
+  <title>PRT Programme Action List</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">AceHawk Aerospace Programme Control</p>
+        <h1>PRT Programme Action List</h1>
+        <p class="hero-copy">
+          Consolidated from the PMP, export checklist, statement of work, and integrated US-UK-Portugal programme schedule.
+          The contract start date is adjustable and all task updates persist in the browser for quick use on desktop or phone.
+        </p>
+      </div>
+      <div class="hero-card">
+        <div class="sync-status-row">
+          <div id="syncBanner" class="sync-banner sync-pending">Checking shared workspace status...</div>
+          <div class="schema-badge-wrap">
+            <button id="documentSchemaBadge" type="button" class="schema-badge schema-pending" aria-expanded="false" aria-controls="documentSchemaTooltip">Document schema: checking...</button>
+            <div id="documentSchemaTooltip" class="schema-tooltip" hidden>
+              <strong>Schema Status Guide</strong>
+              <p><strong>Shared document-aware:</strong> shared state includes task document fields.</p>
+              <p><strong>Shared legacy payload:</strong> shared state is older; local document values are preserved.</p>
+              <p><strong>Local-only or unavailable:</strong> documents save in browser until shared sync is restored.</p>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="contractStartDate">Contract start date</label>
+          <input id="contractStartDate" type="date">
+        </div>
+        <div class="field">
+          <label for="planningMode">Planning mode</label>
+          <select id="planningMode">
+            <option value="master-locked">Master locked dates</option>
+            <option value="shift-all">Shift all tasks from T0</option>
+          </select>
+        </div>
+        <div class="hero-actions">
+          <button id="syncNowButton" class="ghost">Sync now</button>
+          <button id="resetScheduleButton" class="ghost">Reset schedule</button>
+          <button id="exportButton">Export updates</button>
+          <label for="importInput" class="ghost file-label">Import updates</label>
+          <input id="importInput" type="file" accept="application/json" hidden>
+        </div>
+        <p class="small-note">Default baseline start date: 1 May 2026. Shared persistence is active when the app is served through the bundled server.</p>
+      </div>
+    </header>
+
+    <section class="summary-grid" id="summaryGrid"></section>
+
+    <section class="panel controls-panel">
+      <div class="controls-row">
+        <div class="field grow">
+          <label for="searchInput">Search tasks</label>
+          <input id="searchInput" type="search" placeholder="Filter by task, owner, phase or source">
+        </div>
+        <div class="field">
+          <label for="ownerFilter">Owner</label>
+          <select id="ownerFilter"></select>
+        </div>
+        <div class="field">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="all">All</option>
+            <option value="not-started">Not started</option>
+            <option value="in-progress">In progress</option>
+            <option value="blocked">Blocked</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+      </div>
+      <div class="controls-row chips-row" id="phaseChips"></div>
+      <div class="controls-row chips-row">
+        <div class="field">
+          <label for="ac1StatusSelect">AC1 status</label>
+          <select id="ac1StatusSelect">
+            <option value="">No change</option>
+            <option value="not-started">Not started</option>
+            <option value="in-progress">In progress</option>
+            <option value="blocked">Blocked</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ac2StatusSelect">AC2 status</label>
+          <select id="ac2StatusSelect">
+            <option value="">No change</option>
+            <option value="not-started">Not started</option>
+            <option value="in-progress">In progress</option>
+            <option value="blocked">Blocked</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ac3StatusSelect">AC3 status</label>
+          <select id="ac3StatusSelect">
+            <option value="">No change</option>
+            <option value="not-started">Not started</option>
+            <option value="in-progress">In progress</option>
+            <option value="blocked">Blocked</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel gantt-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Programme Gantt</h2>
+          <p>Schedule bars are recalculated from the selected contract start date.</p>
+        </div>
+        <div class="legend">
+          <span><i class="legend-chip planned"></i>Planned</span>
+          <span><i class="legend-chip in-progress"></i>In progress</span>
+          <span><i class="legend-chip blocked"></i>Blocked</span>
+          <span><i class="legend-chip done"></i>Done</span>
+        </div>
+      </div>
+      <div class="gantt-wrapper">
+        <div id="ganttHeader" class="gantt-header"></div>
+        <div id="ganttBody" class="gantt-body"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Unified Action List</h2>
+          <p>Editable task records for progression, ownership, and notes.</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Phase</th>
+              <th>Owner</th>
+              <th>Status</th>
+              <th>Progress</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Dependencies</th>
+              <th>Source</th>
+              <th>Schedule Source</th>
+              <th>Document</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="taskTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <template id="noteInputTemplate">
+    <textarea rows="2" placeholder="Add update note"></textarea>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
